@@ -1,0 +1,38 @@
+services:
+  db:
+    container_name: "workout_db"
+    image: postgres:16-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  test_db:
+    container_name: "workout_test_db"
+    image: postgres:16-alpine
+    volumes:
+      - postgres_data_test:/var/lib/postgresql/test
+    ports:
+      - "5433:5432"
+    env_file:
+      - .env.test
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+    driver: local
+  postgres_data_test:
+    driver: local
